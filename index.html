@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabor Peruano | Recetario Digital Inteligente v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .recipe-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .recipe-card:hover { transform: translateY(-8px); }
+        .difficulty-facil { background-color: #d1fae5; color: #065f46; }
+        .difficulty-medio { background-color: #fef3c7; color: #92400e; }
+        .difficulty-dificil { background-color: #fee2e2; color: #991b1b; }
+        
+        /* Barra de scroll de aspecto premium */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-white py-16 px-6 text-center shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 bg-black/10 mix-blend-multiply"></div>
+        <div class="relative z-10 max-w-3xl mx-auto">
+            <span class="bg-white/20 text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full backdrop-blur-sm">Orgullo de nuestra tierra</span>
+            <h1 class="text-5xl md:text-7xl font-black mt-3 mb-4 tracking-tight drop-shadow-md">Sabor Peruano</h1>
+            <p class="text-lg md:text-xl text-red-50 font-light italic">Un viaje culinario e interactivo por la costa, sierra y selva — 45 Recetas Tradicionales</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        <!-- Panel de control: Filtros, Favoritos y Búsqueda -->
+        <div class="flex flex-col xl:flex-row justify-between items-center gap-6 mb-12 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <!-- Tabs de navegación -->
+            <div class="flex gap-2 flex-wrap justify-center w-full xl:w-auto">
+                <button onclick="filterRecipes('Todos')" class="tab-btn px-6 py-3 rounded-2xl bg-red-600 text-white font-semibold shadow-md shadow-red-200 transition-all text-sm md:text-base">Todos</button>
+                <button onclick="filterRecipes('Costa')" class="tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition-all text-sm md:text-base">Costa</button>
+                <button onclick="filterRecipes('Sierra')" class="tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition-all text-sm md:text-base">Sierra</button>
+                <button onclick="filterRecipes('Selva')" class="tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition-all text-sm md:text-base">Selva</button>
+                <button onclick="filterRecipes('Favoritos')" class="tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-rose-600 font-bold hover:bg-rose-50 transition-all text-sm md:text-base flex items-center gap-2">
+                    <svg class="w-5 h-5 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/></svg>
+                    Mis Favoritos
+                </button>
+            </div>
+            
+            <!-- Buscador optimizado -->
+            <div class="relative w-full md:w-80">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input type="text" id="search-input" placeholder="Buscar tu plato preferido..." oninput="handleSearch()" 
+                       class="w-full pl-11 pr-5 py-3 rounded-2xl border border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-100 focus:outline-none transition-all shadow-sm text-sm">
+            </div>
+        </div>
+
+        <!-- Grid de Recetas -->
+        <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Cargado dinámicamente mediante JS -->
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-10 text-center border-t border-slate-800">
+        <div class="container mx-auto px-4">
+            <p class="text-slate-300">Recetario digital optimizado por: <span class="font-bold text-red-500">Abdiel Salguero</span></p>
+            <p class="text-xs mt-3 text-slate-500">© 2026 - Orgullo Gastronómico Peruano. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <div id="modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <div id="modal-card" class="bg-white rounded-3xl p-6 md:p-8 max-w-2xl w-full max-h-[85vh] overflow-y-auto relative shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-red-500 hover:text-white transition-all text-xl font-bold z-10">&times;</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const recipesData = {
+            "Costa": [
+                { name: "Ceviche Clásico", difficulty: "Fácil", ingredients: ["1 kg de pescado blanco fresco", "10 limones sutiles", "1 cebolla roja", "1 ají limo", "1 taza de caldo de pescado", "Sal, pimienta y culantro", "Camote y choclo"], steps: ["Corte el pescado en cubos de 2 cm y colóquelo en un bol frío previamente frotado con ajo.", "Sazone con sal y ají limo picado finamente, mezclando suavemente para que el pescado suelte sus jugos.", "Agregue el jugo de los limones recién exprimidos. Es vital no exprimir demasiado el limón para no extraer el sabor amargo de la cáscara.", "Incorpore el caldo de pescado bien frío y mezcle durante un minuto para equilibrar los sabores.", "Añada la cebolla corta en juliana delgada y el culantro finamente picado justo antes de servir para mantener la textura.", "Sirva inmediatamente sobre una hoja de lechuga, acompañado de camote glaseado y choclo desgranado."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ5IzF2akTbFJQdz_6FOyj27_yCxYQ9ADtMUkuTXdxlyNiU8YAOB_eZwY&s=10" },
+                { name: "Ají de Gallina", difficulty: "Medio", ingredients: ["1 pechuga de pollo grande", "4 ajíes amarillos despepitados", "4 panes de molde remojados en leche", "1/2 taza de nueces picadas", "1/2 taza de queso parmesano", "2 tazas de caldo de pollo", "Cúrcuma para color"], steps: ["Sancoche la pechuga en agua con verduras y luego deshiláchela en tiras finas.", "Licúe los ajíes amarillos con el pan remojado en leche y un chorrito de caldo hasta obtener una crema suave.", "Prepare un aderezo base con cebolla roja y ajo picado finamente en una olla caliente.", "Vierta la crema licuada en el aderezo y cocine a fuego bajo, removiendo constantemente para evitar que se pegue.", "Incorpore el pollo deshilachado, las nueces troceadas y el queso parmesano. Rectifique la sal al gusto.", "Sirva sobre arroz blanco caliente, decorando con rodajas de huevo duro y aceitunas negras."], img: "https://www.recetasnestle.com.pe/sites/default/files/styles/recipe_detail_desktop_new/public/srh_recipes/535186920a8b142c9d521f8e9390fedd.jpg?itok=I7B24V2q" },
+                { name: "Lomo Saltado", difficulty: "Medio", ingredients: ["500g de lomo fino en tiras", "2 cebollas rojas en gajos gruesos", "2 tomates en gajos", "1 ají amarillo en tiras", "2 cdas de vinagre de vino", "4 cdas de sillao (salsa de soja)", "3 papas cortadas en bastones y fritas"], steps: ["Selle la carne en un wok o sartén a fuego muy alto para lograr el sabor ahumado característico.", "Retire la carne y, en la misma sartén, saltee la cebolla y el ají amarillo rápidamente para que queden crocantes.", "Regrese la carne al wok, agregue el tomate y saltee por unos segundos más.", "Desglase con el vinagre and sillao, dejando que los sabores se integren al fuego alto.", "Mezcle con las papas fritas recién hechas y culantro picado.", "Sirva de inmediato para disfrutar la textura crujiente de las papas y la jugosidad de la carne."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdiW5RloebNKFMNTbHXxXu9pDNufd780S2Tm_Av262Ig&s=10" },
+                { name: "Causa Limeña", difficulty: "Fácil", ingredients: ["1 kg de papa amarilla sancochada", "1/2 taza de pasta de ají amarillo", "3 limones", "2 latas de atún en aceite", "1/2 taza de mayonesa", "1 aguacate en láminas"], steps: ["Prensado de papa: aplaste la papa caliente y mezcle con ají amarillo, limón, aceite y sal hasta lograr una masa homogénea y suave.", "Mezcle el atún previamente escurrido con la mayonesa y un poco de apio picado si desea textura.", "Coloque una capa de papa en un molde, presione bien.", "Agregue una capa de aguacate sobre la papa.", "Cubra con la mezcla de atún y finalice con otra capa de papa.", "Desmolde cuidadosamente y decore con huevo duro y aceitunas."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvvMFDV7qsEoCuEF9UaGQHwJXI7HVP8nakn7yRzW2Jlw&s=10" },
+                { name: "Arroz con Pato", difficulty: "Difícil", ingredients: ["1 pato entero en presas", "3 tazas de arroz", "1 manojo grande de culantro licuado", "1 taza de chicha de jora", "1/2 taza de arvejas", "2 tazas de caldo de pato"], steps: ["Selle el pato en una olla grande hasta dorar la piel.", "Retire el pato y prepare un aderezo con mucha cebolla, ajo, ají y el culantro licuado.", "Regrese el pato, vierta la chicha de jora y cocine hasta que la carne esté tierna.", "Añada el arroz y las arvejas con el caldo necesario.", "Cocine a fuego lento, tapado, hasta que el arroz esté graneado y verde vibrante.", "Sirva caliente, preferiblemente con una salsa criolla encima."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKzdmkaSXWHfvEfJPTFe8eFnGluYFrwQKiDrVJw7s7Qw&s=10" },
+                { name: "Anticuchos", difficulty: "Medio", ingredients: ["1 kg de corazón de res limpio", "1 taza de vinagre rojo", "1/2 taza de pasta de ají panca", "3 dientes de ajo molido", "1 cdta de comino"], steps: ["Corte el corazón en trozos uniformes de 3cm por 3cm.", "Marine en una mezcla de vinagre, ají panca, ajo, sal y comino durante al menos 12 horas en refrigeración.", "Inserte los trozos en palitos de caña o metal.", "Cocine a la parrilla a fuego fuerte, pincelando constantemente con la marinada y un poco de aceite.", "Sirva inmediatamente con papa dorada y choclo."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiw2pRtC7KhEU8fjT-P58Dlpa9j7CWKeevgwITHc_TDw&s=10" },
+                { name: "Tacu Tacu", difficulty: "Medio", ingredients: ["2 tazas de arroz cocido del día anterior", "1 taza de frijoles cocidos con algo de caldo", "1/2 cebolla picada", "1 ají amarillo licuado", "Aceite vegetal"], steps: ["Mezcle el arroz con los frijoles aplastándolos ligeramente para crear una masa compacta.", "Prepare un aderezo base con cebolla y ají amarillo en una sartén grande.", "Incorpore la mezcla de arroz y frijoles, presione firmemente con la espátula para formar una tortilla grande.", "Dore por ambos lados hasta que se forme una costra crujiente por fuera pero suave por dentro.", "Sirva caliente, idealmente con un bistec montado o salsa criolla."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT31nCA85E7izOuNyBKVTPoaJnU45TUpGza_C4_JzIs5g&s=10" },
+                { name: "Jalea Mixta", difficulty: "Difícil", ingredients: ["500g pescado blanco", "500g mariscos surtidos", "1 taza harina sin preparar", "1/2 taza chuño (fécula de papa)", "Sal, pimienta, ajo"], steps: ["Corte pescado y mariscos en trozos para bocado.", "Sazone con sal, pimienta y ajo.", "Pase por una mezcla de harina y chuño para obtener una cobertura extra crujiente.", "Fría en abundante aceite muy caliente hasta dorar perfectamente.", "Sirva con yuca frita, cancha serrana y abundante salsa criolla."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRM33Mw4db5NAkAvOOKIg_6Qd_gku-RjPNTDnKUFMCBpw&s=10" },
+                { name: "Choritos a la Chalaca", difficulty: "Fácil", ingredients: ["12 choros limpios", "1 cebolla roja", "2 tomates picados", "1 ají limo", "2 limones"], steps: ["Sancoche los choros brevemente hasta que abran.", "Prepare una salsa chalaca mezclando cebolla, tomate, ají limo, jugo de limón y sal.", "Coloque una porción generosa de esta salsa sobre cada choro abierto.", "Sirva frío como entrada fresca."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGsLu1YaqnY-siZLdOLv9DmAADCn1tKVr_9UfUVu2uJg&s=10" },
+                { name: "Escabeche de Pescado", difficulty: "Medio", ingredients: ["4 filetes de pescado", "2 cebollas en juliana gruesa", "2 ajíes amarillos en tiras", "1 cda ají panca", "1/2 taza vinagre"], steps: ["Fría los filetes de pescado previamente pasados por harina.", "Prepare un aderezo con el ají panca, cebolla y ají amarillo, cuidando que la cebolla quede ligeramente crocante.", "Añada el vinagre y deje hervir unos minutos.", "Coloque el pescado en una fuente, cúbralo con el aderezo caliente.", "Deje reposar por al menos 2 horas antes de servir para que el pescado absorba el sabor."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoS2P8KuPDshwKHlbL3jq664FsEdsWUiTnuqcECqqj6g&s=10" },
+                { name: "Papa Rellena", difficulty: "Medio", ingredients: ["500g papa blanca", "500g papa amarilla", "250g carne molida de res", "1 cebolla picada", "1 huevo duro picado", "4 aceitunas picadas", "Sal, pimienta, comino, pasas", "Harina y aceite para freír"], steps: ["Sancoche las papas, prénselas calientes y amáselas hasta lograr una textura completamente uniforme.", "Prepare el relleno en una sartén sofriendo cebolla, ajo, comino, pimienta y agregando la carne molida de res.", "Incorpore las pasas picadas, el huevo duro desmenuzado y las aceitunas al sofrito.", "Tome porciones de masa de papa, ahúsquelas con la mano y coloque una porción generosa de relleno en el centro.", "Cierre cubriendo el relleno dándole forma ovalada clásica, pásela por harina y fría en abundante aceite caliente hasta que dore.", "Sirva bien caliente con un acompañamiento de salsa criolla fresca."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-uwFYO270bQ-qjjtVoR3Ld-0BV39bcifWgBfsON_9dA&s=10" },
+                { name: "Seco de Cabrito", difficulty: "Difícil", ingredients: ["1 kg de carne de cabrito", "1 taza de culantro licuado", "1 taza de chicha de jora", "1 cebolla roja picada", "2 cdas de ají amarillo licuado", "500g de frijoles previamente remojados", "Sal, pimienta, comino y ajo molido"], steps: ["Remoje los frijoles desde el día anterior y póngalos a hervir a fuego lento con cebolla y ajo.", "Selle los trozos de cabrito en una olla honda con aceite caliente hasta dorar y retire.", "En la misma olla prepare un aderezo base con cebolla, ajo, ají amarillo y el culantro licuado.", "Regrese la carne de cabrito, vierta la chicha de jora y cocine a fuego bajo y tapado por una hora.", "Rectifique los condimentos de ambos componentes y sirva con arroz blanco, frijoles cremosos y salsa criolla."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRM3avfamjmUWCxO6PLw-4UzJLMYt6DNlesKRXyM_clLQ&s=10" },
+                { name: "Arroz con Mariscos", difficulty: "Medio", ingredients: ["3 tazas de arroz", "500g de mariscos surtidos (pulpo, langostino, calamar)", "1/2 taza de pasta de ají amarillo", "1/4 taza de pasta de ají panca", "1 cebolla picada", "1/2 taza de arvejas y zanahorias cocidas", "1/2 taza de vino blanco y caldo de choros"], steps: ["Prepare un sofrito clásico con cebolla, ajo molido, ají amarillo y ají panca.", "Incorpore el arroz, las zanahorias y arvejas, agregando el caldo de choros para el cocinado.", "En una sartén aparte bien caliente, saltee todos los mariscos con aceite de oliva y un toque de vino blanco por 2 minutos.", "Poco antes de que termine de granear el arroz, incorpore los mariscos con sus jugos y culantro.", "Cocine tapado 5 minutos más a fuego mínimo y sirva coronado con queso parmesano."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiA0uIjc3FvZF0hmv6bdgVJ9JfiiZGEpa0K0mIazlryQ&s=10" },
+                { name: "Carapulcra con Sopa Seca", difficulty: "Difícil", ingredients: ["500g de papa seca tostada", "500g de carne de cerdo", "1/2 taza de ají panca molido", "200g de maní tostado y triturado", "500g de fideos tallarín", "1 manojo de albahaca licuada", "Caldo de carne y ajo"], steps: ["Remoje la papa seca tostada en agua tibia por 2 horas antes de cocinar.", "Fría el cerdo en trozos pequeños, luego retírelos y haga el aderezo con cebolla, ajo y ají panca en abundante aceite.", "Agregue la papa seca hidratada con el caldo de carne y cocine a fuego bajo, al final integre el maní.", "Para la Sopa Seca: sofría ajo, achiote, cebolla y albahaca, vierta agua y agregue los fideos directo a la olla.", "Cocine hasta que los fideos absorban el líquido y sirva ambos platos emblemáticos en un solo plato."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQL1ZpLJ_8Q4ogxc0gmEdHj8qREFaUgsmtfg0iOdpI5wA&s=10" },
+                { name: "Cau Cau", difficulty: "Medio", ingredients: ["500g de mondongo de res limpio", "4 papas blancas cortadas en dados", "1 cebolla picada", "2 cdas de ají amarillo licuado", "1 taza de arvejas", "1 ramita de hierbabuena fresca", "Palillo de color o cúrcuma"], steps: ["Sancoche el mondongo de res con unas hojas de hierbabuena por 1 hora, luego píquelo en cubos pequeños.", "Prepare un aderezo con cebolla, ajo molido, ají amarillo y una pizca de palillo en aceite.", "Agregue el mondongo picado, las papas en dados, las arvejas y vierta un chorro de caldo de cocción.", "Cocine tapado hasta que las papas estén completamente suaves.", "Añada hierbabuena fresca picada generosamente antes de apagar el fuego y sirva con arroz blanco."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbn65O4KMeBdNzTcjh1evEydkz8aU6S0jEoQjOtQrlwg&s" }
+            ],
+            "Sierra": [
+                { name: "Pachamanca", difficulty: "Difícil", ingredients: ["1 kg carnes variadas (cerdo, cordero)", "4 papas nativas", "2 camotes", "2 choclos", "1 taza chicha de jora", "3 ramas huacatay"], steps: ["Marine la carne con chicha, ají, sal, pimienta y huacatay molido durante toda la noche.", "Prepare un horno de tierra (o use horno convencional si es necesario).", "Disponga las carnes al fondo, cubra con papas, camotes y choclos.", "Cubra con hojas de plátano o humitas.", "Cocine por largo tiempo hasta que los sabores se fusionen y la carne esté muy tierna."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLE1Ru6LdYFJfwZ_mXiH2QGGB7cMXMHOvdwNrkeWMS0Q&s=10" },
+                { name: "Cuy Chactado", difficulty: "Difícil", ingredients: ["1 cuy entero", "1/2 taza harina maíz", "3 dientes ajo molido", "1 cdta comino"], steps: ["Sazone el cuy con ajo, comino y sal por dentro y fuera.", "Pase por harina de maíz para darle textura.", "Fría en sartén grande bajo peso (usualmente una piedra pesada sobre el cuy) para aplanarlo.", "Dore por ambos lados hasta que la piel esté sumamente crujiente."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9YGqmg9ukM5yNNmUngObmDpSYKmfDiE28skSc_L8Prw&s=10" },
+                { name: "Caldo de Gallina", difficulty: "Medio", ingredients: ["1 gallina de campo", "200g fideos gruesos", "2 huevos", "2 cm kion", "Cebollita china"], steps: ["Hierba la gallina con agua, kion y sal por horas para extraer el sabor intenso.", "Una vez tierna, añada los fideos y cocine hasta que estén al dente.", "Sirva en platos hondos.", "Añada un huevo duro y decore con bastante cebollita china picada."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGZxUXGesIIAgEPnlz04z-Z5wla8dWabDnfRUQZDzftg&s=10" },
+                { name: "Trucha Frita", difficulty: "Fácil", ingredients: ["1 trucha fresca", "1/2 taza harina", "1 diente ajo", "Sal"], steps: ["Limpie y corte la trucha.", "Sazone con ajo y sal.", "Pase por harina.", "Fría hasta que la piel esté dorada y crujiente y la carne se desprenda de la espina."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-xXJF8a3voyITwph_eA45RtvYPLgxEp3MWLDjRQC2bQ&s=10" },
+                { name: "Rocoto Relleno", difficulty: "Difícil", ingredients: ["6 rocotos grandes", "300g carne molida", "1 cebolla", "50g maní tostado", "100g queso fresco"], steps: ["Limpie los rocotos quitando semillas y venas, hiérvalos con azúcar para quitar el picor extremo.", "Prepare un guiso con carne, cebolla y maní.", "Rellene cada rocoto con el guiso.", "Cubra con queso y hornee hasta que gratine."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTiaWXHQXeskMmVi7_L-oEt2fBSK6nsGFBCMEjtcqEycw&s=10" },
+                { name: "Adobo Arequipeño", difficulty: "Medio", ingredients: ["1 kg cerdo en trozos", "1 taza chicha de jora", "2 cdas ají panca", "1 cebolla"], steps: ["Marine el cerdo en la chicha, ají panca, sal y especias desde la noche anterior.", "Cocine a fuego lento en la misma marinada hasta que el cerdo esté muy tierno y la salsa haya espesado.", "Sirva con pan para remojar en el jugo."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI8gM4fSgbgh5QWHfmuRuK1PnqBtu6Xf73TvdeO1fvsg&s=10" },
+                { name: "Sopa a la Minuta", difficulty: "Fácil", ingredients: ["200g carne molida", "100g fideos cabello de ángel", "1/2 taza leche evaporada", "1 huevo", "Orégano"], steps: ["Saltee la carne molida.", "Hierba con agua y un poco de orégano.", "Añada los fideos.", "Al final, añada leche y rompa un huevo dentro sin mezclar demasiado, dejando que se cocine en el caldo."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdANiKFiUrmqOEQpxACybr_M17L7aooMs4WZjyt0DV0A&s=10" },
+                { name: "Patasca", difficulty: "Difícil", ingredients: ["500g mote", "500g carnes variadas", "2 ramas hierbabuena", "1 cda ají panca"], steps: ["Remoje el mote desde un día antes.", "Hierba el mote con las carnes hasta que el grano explote.", "Añada ají panca y cocine por horas.", "Sirva con bastante hierbabuena fresca."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlEzQ12psBvpllSKcsVanBRxhSnOrhrJ-qAUSyOG5iqA&s=10" },
+                { name: "Humitas", difficulty: "Medio", ingredients: ["10 choclos", "100g manteca", "200g queso", "100g azúcar"], steps: ["Muela el choclo.", "Mezcle con manteca y azúcar.", "Rellene cada panca con la masa y un trozo de queso.", "Amarre y hierva en agua caliente."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdO4h8GRzLcHUFsXOSpPVn_f4gpPEA5u9Ulm1FJJe6VA&s=10" },
+                { name: "Chicharrón de Cerdo", difficulty: "Medio", ingredients: ["1 kg panceta", "Sal", "Agua"], steps: ["Corte la panceta en cubos.", "Cocine en agua hasta que el agua evapore.", "Deje que la carne se fría en su propia grasa hasta quedar crocante."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYrp4Peta_oS_kkJKHX5EnummakBbk6lfnFmbLz3IIMg&s=10" },
+                { name: "Solterito de Queso", difficulty: "Fácil", ingredients: ["200g de queso fresco en cubos", "1 taza de habas cocidas", "1 choclo desgranado cocido", "1 tomate picado", "1 cebolla picada", "Aceitunas negras, vinagre y perejil"], steps: ["En un tazón grande mezcle las habas cocidas con el choclo desgranado frío.", "Incorpore la cebolla y el tomate en cubos pequeños.", "Agregue el queso fresco y las aceitunas negras cortadas.", "Aliñe con un chorrito de aceite de oliva, vinagre blanco, sal y pimienta.", "Sirva frío como una ensalada fresca tradicional arequipeña decorada con perejil."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf7LElWfJsM1JIOkaMluGQ1Ia5rEctFKUhBs3aYRXb6Q&s=10" },
+                { name: "Papa a la Huancaína", difficulty: "Fácil", ingredients: ["4 papas amarillas cocidas", "5 ajíes amarillos despepitados", "200g de queso fresco", "1/2 taza de leche evaporada", "4 galletas de soda", "Huevos duros y aceitunas"], steps: ["Sancoche y pele las papas amarillas, reservándolas a temperatura ambiente.", "En una licuadora, mezcle los ajíes limpios, el queso fresco, la leche y las galletas.", "Procese hasta obtener una salsa homogénea, cremosa y de color amarillo brillante.", "Coloque una base de lechuga, encima coloque las rodajas de papa.", "Bañe las papas con abundante salsa huancaína.", "Decore con tajadas de huevo duro y aceitunas negras."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_o-1TgCBV_EH0LD5DOAc-JG2jVy7lOBy6SzlXPoVJNg&s=10" },
+                { name: "Olluquito con Charqui", difficulty: "Medio", ingredients: ["500g de olluco en tiras", "150g de charqui de llama", "1 cebolla picada", "2 cdas de ají panca molido", "1 cdta de ajo molido", "Perejil y hierbabuena fresca"], steps: ["Tueste el charqui por unos minutos en una sartén seca, luego deshiláchelo finamente.", "En una olla, prepare un aderezo sofrito con cebolla, ajo y ají panca molido.", "Incorpore el charqui deshilachado para que absorba el aderezo por 2 minutos.", "Agregue el olluco picado en juliana muy fina. No necesita añadir agua.", "Cocine tapado a fuego lento hasta que el olluco suelte sus jugos y se ablande.", "Decore con perejil picado antes de retirar del fuego."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvLGJD6V9cPMrqjnsmO-D4veZBbcpZ3qkw_YRPkUMvWQ&s=10" },
+                { name: "Chairo Puneño", difficulty: "Difícil", ingredients: ["250g de carne de cordero", "100g de charqui picado", "1/2 taza de chuño negro machacado", "1/2 taza de trigo pelado", "Zanahoria, habas y arvejas", "Cebolla, ajo y hierbabuena"], steps: ["Cocine la carne de cordero y el charqui troceado en agua hasta lograr un caldo concentrado.", "Incorpore las habas, arvejas y la zanahoria picada finamente.", "Añada el chuño negro previamente hidratado y machacado.", "Incorpore el trigo cocido y deje hervir hasta que adquiera densidad.", "Añada un refrito de cebolla, ajo y comino directo al caldo hirviendo.", "Sirva muy caliente espolvoreado con hierbabuena fresca picada."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXRi8E3tmAXGsSwH35dqyni4sTkokaaBy5sYRuq0FfGw&s=10" },
+                { name: "Pesque de Quinua", difficulty: "Medio", ingredients: ["500g de quinua lavada", "1/2 taza de leche evaporada", "150g de queso fresco desmenuzado", "2 cdas de mantequilla", "1 diente de ajo", "Sal al gusto"], steps: ["Lave la quinua frotándola bajo agua corriente hasta que deje de hacer espuma.", "Hierva la quinua en agua junto al diente de ajo entero hasta que reviente el grano y quede espeso.", "Retire el ajo y bata la quinua vigorosamente con una cuchara de madera.", "Incorpore la mantequilla, la leche y el queso fresco picado sin dejar de batir.", "Cocine 5 minutos más a fuego lento para unificar los sabores lácteos y sirva."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3YrzLY7IRC06UXhQnAbt61ox2-l3_7muXuxHqE3blEA&s=10" }
+            ],
+            "Selva": [
+                { name: "Juane", difficulty: "Medio", ingredients: ["1 kg arroz", "4 presas pollo", "4 huevos", "10 hojas bijao", "1 cdta cúrcuma"], steps: ["Aderece el pollo.", "Mezcle arroz sancochado con huevo crudo y cúrcuma.", "Arme bolas con la masa y el pollo.", "Envuelva en hojas de bijao y hierva por 45 minutos."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfYUKoRsC8b-9JhAoLLSzfMRAfY0bl-8KqFFPOm5dyzw&s=10" },
+                { name: "Tacacho con Cecina", difficulty: "Medio", ingredients: ["4 plátanos bellaco", "500g cecina", "100g manteca"], steps: ["Asar plátanos, machacar con manteca.", "Freír cecina.", "Formar bolas de plátano y servir con la cecina frita."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYTWADcpM9uANLf-np2Qtu_zoUVYSeAQuVl-E-iMQO7w&s=10" },
+                { name: "Inchicapi", difficulty: "Medio", ingredients: ["1 gallina", "200g maní", "1/2 taza maíz", "Culantro"], steps: ["Caldo de gallina.", "Licúe maní con maíz.", "Espese el caldo con la mezcla."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4b7Py5fIF9XNYAZE9YHT58gQoCfmjOvw2HIn9Dv0WNA&s=10" },
+                { name: "Patarashca", difficulty: "Fácil", ingredients: ["4 pescados", "4 hojas bijao", "1 ají", "Culantro"], steps: ["Aderece pescado.", "Envuelva en hoja.", "Ase al carbón."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2eF7u_qIZmWXGxo5SdJK19BTvwLQTAf3i2PaGBg9DFA&s=10" },
+                { name: "Ensalada de Chonta", difficulty: "Fácil", ingredients: ["200g chonta", "1 tomate", "1 cebolla", "1 palta"], steps: ["Corte ingredientes.", "Mezcle y aliñe."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFKvMgdJzTTlwlWmYGHM_-Sadwigs3qtYWqMjraIbc-g&s=10" },
+                { name: "Avispa Juane", difficulty: "Medio", ingredients: ["1 kg arroz", "500g carne molida", "2 huevos", "Bijao"], steps: ["Aderece carne.", "Mezcle arroz.", "Arme y hierva."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT23o_Rs9kgneaU0xW6Qbwio6t6IZw_osgmKUZVItKe-w&s=10" },
+                { name: "Timbuche", difficulty: "Fácil", ingredients: ["500g pescado", "Culantro", "Agua"], steps: ["Hierba agua con hierbas.", "Añada pescado."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrh2OmYpKFbc87SQO7fjPfWWEG1Fjn43YXKntxCtBoww&s=10" },
+                { name: "Tacacho con Chorizo", difficulty: "Medio", ingredients: ["4 plátanos", "2 chorizos amazónicos"], steps: ["Machaque plátano.", "Fría chorizo."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTG-siiXWN98MaXeJMOntK1OEIGzS79Dt4wwkZzTRTtxw&s=10" },
+                { name: "Cecina Ahumada", difficulty: "Fácil", ingredients: ["1 kg carne cerdo", "Sal"], steps: ["Cure con sal.", "Ahumado."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW2ruQ2hheuCI0IusMnxuMq6As5PZT5oPbSIsbhRjx2w&s=10" },
+                { name: "Mazamorra de Ungurahui", difficulty: "Medio", ingredients: ["500g ungurahui", "100g almidón", "200g azúcar"], steps: ["Extraiga pulpa.", "Cocine con almidón y azúcar."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLqcG7HNy2_3TxXUUc_NyU1hNeVL-AI_1lPBSAAPhIAg&s=10" },
+                { name: "Chaufa Amazónico", difficulty: "Fácil", ingredients: ["3 tazas de arroz frío", "200g de cecina ahumada", "100g de chorizo amazónico", "1 plátano maduro frito en cubos", "Sillao (salsa de soya) y cebollita china"], steps: ["Sofría el chorizo y la cecina picados finamente en un wok caliente hasta dorar.", "Incorpore el arroz frío y proceda a saltear con fuerza a fuego muy alto.", "Vierta el sillao uniformemente, mezclando rápidamente.", "Añada los plátanos maduros previamente fritos en cubitos.", "Finalice agregando la cebollita china, mezcle por un instante y retire del fuego."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSusKX8HS3-GRBjLBAzfELMDIXsu9iI0TmAemEvSQNeQA&s=10" },
+                { name: "Cazuela de Paiche", difficulty: "Medio", ingredients: ["500g de filete de paiche fresco", "2 plátanos verdes en trozos", "1 cebolla picada", "2 hojas de sacha culantro", "1 ají dulce picado", "Caldo de pescado"], steps: ["En una cazuela, prepare un sofrito dorado de cebolla, ajo y ají dulce picado.", "Vierta el caldo de pescado caliente e incorpore los trozos de plátano verde.", "Deje cocinar los plátanos hasta que empiecen a ablandarse.", "Agregue los dados de paiche fresco y reduzca a fuego suave.", "Cocine durante 8 minutos para que el pescado quede jugoso, y añada sacha culantro antes de servir."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2852fKGaTNScan4c75daVbRHhNXZ-66vXwrHRzBxj6Q&s=10" },
+                { name: "Sudado de Gamitana", difficulty: "Medio", ingredients: ["1 gamitana en filetes", "2 tomates en gajos", "1 cebolla en pluma", "1 ají dulce amazónico", "Chicha de jora", "Hojas de bijao para tapar"], steps: ["Sazone la gamitana con sal y jugo de limón.", "Prepare en la sartén una cama sofrita con cebolla, tomate, ají dulce y achiote.", "Coloque el pescado encima de la base aderezada.", "Rocíe la chicha de jora sobre la preparación.", "Tape la sartén con hojas de bijao limpias para concentrar todo el vapor amazónico.", "Sude a fuego bajo por 12 minutos y sirva con abundante yuca sancochada."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQheVcQa3yqmR9DZtLDbhJivh4xUjQpJ-aeEBDrj53Pjg&s=10" },
+                { name: "Poroto Shirumbi", difficulty: "Medio", ingredients: ["300g de porotos frescos (frijoles)", "300g de patitas de cerdo", "2 plátanos verdes rallados", "1 cebolla picada", "2 hojas de sacha culantro", "Ajo molido"], steps: ["Sancoche los porotos frescos y las patitas de cerdo en agua sazonada.", "Una vez que la carne empiece a ablandar, incorpore el plátano rallado para que actúe de espesante.", "Mantenga el hervor hasta lograr una sopa densa y untuosa.", "Agregue un sofrito rápido de ajo y cebolla directa a la olla caliente.", "Incorpore las hojas de sacha culantro picadas antes de servir caliente."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS705r5P28_ApAnRRa6fKACH0L7shf_GQkEPi6iZUZkAA&s=10" },
+                { name: "Paiche Frito", difficulty: "Fácil", ingredients: ["500g de lomo de paiche", "1 kg de yucas sancochadas", "Ajo molido", "Harina o chuño para apanar", "Sal, pimienta y limón"], steps: ["Sazone los trozos de paiche con sal, pimienta, limón y ajo molido.", "Pase los trozos suavemente por harina o chuño asegurando una capa delgada.", "Fría en abundante aceite muy caliente hasta dorar la superficie exterior.", "Fría también parte de las yucas sancochadas al gusto.", "Sirva de inmediato acompañado de una salsa de cocona crujiente."], img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTO11QrOpsbj8hyOwqfZYO6Q7WVn0M6mVdzB4wBpdzzfA&s=10" }
+            ]
+        };
+
+        let currentRegion = 'Todos';
+        let favorites = JSON.parse(localStorage.getItem('sabor_peruano_favorites')) || [];
+
+        function renderRecipes(region, searchQuery = '') {
+            const grid = document.getElementById('recipe-grid');
+            grid.innerHTML = '';
+            
+            let recipesToRender = [];
+            
+            if (region === 'Todos') {
+                Object.values(recipesData).forEach(arr => recipesToRender = recipesToRender.concat(arr));
+            } else if (region === 'Favoritos') {
+                let allRecipes = [];
+                Object.values(recipesData).forEach(arr => allRecipes = allRecipes.concat(arr));
+                recipesToRender = allRecipes.filter(r => favorites.includes(r.name));
+            } else {
+                recipesToRender = recipesData[region] || [];
+            }
+
+            // Filtrar términos de búsqueda en base al input de texto
+            if (searchQuery) {
+                recipesToRender = recipesToRender.filter(r => r.name.toLowerCase().includes(searchQuery.toLowerCase()));
+            }
+
+            // Manejo de estado vacío si no se encuentran registros
+            if (recipesToRender.length === 0) {
+                grid.className = "flex flex-col items-center justify-center col-span-full py-16 text-center";
+                grid.innerHTML = `
+                    <div class="bg-amber-50 p-6 rounded-full text-5xl mb-4 animate-bounce">🍳</div>
+                    <h3 class="text-xl font-bold text-slate-700">No encontramos recetas para tu búsqueda</h3>
+                    <p class="text-sm text-slate-400 mt-2">Prueba explorando otra región o revisando la ortografía.</p>
+                `;
+                return;
+            } else {
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8";
+            }
+
+            recipesToRender.forEach(recipe => {
+                const isFavorite = favorites.includes(recipe.name);
+                const card = document.createElement('div');
+                card.className = 'recipe-card bg-white rounded-3xl shadow-md hover:shadow-2xl p-5 cursor-pointer border border-slate-100 transition-all duration-300 relative group';
+                card.onclick = () => showModal(recipe);
+                
+                const normalDifficulty = recipe.difficulty.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                
+                card.innerHTML = `
+                    <div class="h-52 overflow-hidden rounded-2xl mb-4 relative">
+                        <img src="${recipe.img}" alt="${recipe.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://placehold.co/600x400?text=Plato+Peruano'">
+                        <!-- Botón flotante para guardar en favoritos locales -->
+                        <button onclick="toggleFavorite('${recipe.name}', event)" class="absolute top-3 right-3 p-2.5 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white text-rose-500 hover:scale-110 shadow transition-all duration-200 focus:outline-none" aria-label="Favorito">
+                            <svg class="w-5 h-5 transition-colors ${isFavorite ? 'fill-rose-500 stroke-rose-500' : 'fill-none stroke-current'}" viewBox="0 0 24 24" stroke-width="2">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full difficulty-${normalDifficulty}">${recipe.difficulty}</span>
+                    <h3 class="text-xl font-bold mt-3 text-slate-800 leading-tight group-hover:text-red-600 transition-colors">${recipe.name}</h3>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleFavorite(recipeName, event) {
+            event.stopPropagation();
+            const index = favorites.indexOf(recipeName);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(recipeName);
+            }
+            localStorage.setItem('sabor_peruano_favorites', JSON.stringify(favorites));
+            renderRecipes(currentRegion, document.getElementById('search-input').value);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value;
+            renderRecipes(currentRegion, query);
+        }
+
+        function showModal(recipe) {
+            const modal = document.getElementById('modal');
+            const modalCard = document.getElementById('modal-card');
+            const content = document.getElementById('modal-content');
+
+            const normalDifficulty = recipe.difficulty.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            content.innerHTML = `
+                <span class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full difficulty-${normalDifficulty} mb-4">${recipe.difficulty}</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 leading-tight mb-6">${recipe.name}</h2>
+                
+                <!-- Ingredientes tachables en tiempo real -->
+                <div class="mb-8 bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-lg text-slate-700 flex items-center gap-2">
+                            <span>🛒</span> Ingredientes
+                        </h4>
+                        <span class="text-xs text-slate-400">Marca los ingredientes listos</span>
+                    </div>
+                    <ul class="space-y-3">
+                        ${recipe.ingredients.map((ing, i) => `
+                            <li class="flex items-center gap-3">
+                                <input type="checkbox" id="ing-${i}" class="w-5 h-5 rounded text-red-600 focus:ring-red-400 border-slate-300 cursor-pointer">
+                                <label for="ing-${i}" class="text-slate-600 cursor-pointer select-none text-sm md:text-base">${ing}</label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <!-- Pasos secuenciales interactivos con cambio de estado de avance -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-lg text-slate-700 flex items-center gap-2">
+                            <span>🔥</span> Preparación Paso a Paso
+                        </h4>
+                        <span class="text-xs text-slate-400">Toca el paso completado</span>
+                    </div>
+                    <ol class="space-y-4">
+                        ${recipe.steps.map((step, i) => `
+                            <li onclick="toggleStep(this)" class="flex gap-4 p-4 rounded-xl border border-slate-100 hover:border-slate-200 cursor-pointer transition-all duration-200">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-full bg-red-50 text-red-600 font-bold flex items-center justify-center text-sm">${i + 1}</span>
+                                <p class="text-slate-600 text-sm md:text-base leading-relaxed select-none">${step}</p>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </div>
+            `;
+            
+            // Efecto suave de apertura
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modalCard.classList.remove('scale-95');
+                modalCard.classList.add('scale-100');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleStep(element) {
+            element.classList.toggle('bg-emerald-50/50');
+            element.classList.toggle('border-emerald-100');
+            const text = element.querySelector('p');
+            const num = element.querySelector('span');
+            text.classList.toggle('line-through');
+            text.classList.toggle('text-slate-400');
+            num.classList.toggle('bg-emerald-100');
+            num.classList.toggle('text-emerald-700');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            const modalCard = document.getElementById('modal-card');
+            
+            modalCard.classList.remove('scale-100');
+            modalCard.classList.add('scale-95');
+            modal.classList.remove('opacity-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 200);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                closeModal();
+            }
+        });
+
+        function filterRecipes(region) {
+            currentRegion = region;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition-all text-sm md:text-base";
+                
+                // Mantener clase de favoritos con tono rosado en desuso
+                if (btn.innerText.includes('Mis Favoritos')) {
+                    btn.className = "tab-btn px-6 py-3 rounded-2xl bg-slate-100 text-rose-600 font-bold hover:bg-rose-50 transition-all text-sm md:text-base flex items-center gap-2";
+                }
+
+                // Estilo para el botón activo de región o favoritos
+                if (btn.innerText.includes(region)) {
+                    if (region === 'Favoritos') {
+                        btn.className = "tab-btn px-6 py-3 rounded-2xl bg-rose-600 text-white font-bold shadow-md shadow-rose-200 transition-all text-sm md:text-base flex items-center gap-2";
+                    } else {
+                        btn.className = "tab-btn px-6 py-3 rounded-2xl bg-red-600 text-white font-semibold shadow-md shadow-red-200 transition-all text-sm md:text-base";
+                    }
+                }
+            });
+            handleSearch();
+        }
+
+        // Renderizado inicial al cargar la página
+        renderRecipes('Todos');
+    </script>
+</body>
+</html>
